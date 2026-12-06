@@ -329,12 +329,12 @@ def sail_mem_read (mem_req : Mem_request n nt Arch.addr_size Arch.addr_space Arc
 @[simp_sail]
 def sail_mem_write (mem_req : Mem_request n nt Arch.addr_size Arch.addr_space Arch.mem_acc)
     (valueBytes : Vector (BitVec 8) n) (tagsVector : Vector Bool nt)
-    : PreSailM ue (Result (Option Bool) Arch.abort) :=
+    : PreSailM ue (Result Unit Arch.abort) :=
   let req := mem_req.toArchSem
   let value : BitVec (8*n) := vecbytes_to_bitvec valueBytes
   let tags : BitVec nt := vecbool_to_bitvec tagsVector
-  let resultToSail : Except Arch.abort Unit → Result (Option Bool) Arch.abort
-    | .ok () => .Ok (.none)
+  let resultToSail : Except Arch.abort Unit → Result Unit Arch.abort
+    | .ok () => .Ok ()
     | .error abort => .Err abort
   .impure (.inl (.ok (InstructionEffect.memWrite req value tags)))
     (.pure ∘ resultToSail)
